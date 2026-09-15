@@ -1,4 +1,4 @@
-import { withAICrawlerTracking } from "@datafast/ai-crawl";
+import { trackAICrawlerResponse } from "@datafast/ai-crawl";
 
 const DATAFAST_SCRIPT_URL = "https://datafa.st/js/script.js";
 const DATAFAST_EVENTS_URL = "https://datafa.st/api/events";
@@ -85,8 +85,13 @@ const handleRequest = async (request: Request, env: Env): Promise<Response> => {
 };
 
 export default {
-    fetch: withAICrawlerTracking(handleRequest, {
-        websiteId: "dfid_xfzlnqC3gBftSSeuTt5It",
-        domain: "edinabazi.com",
-    }),
+    async fetch(request, env, ctx) {
+        const response = await handleRequest(request, env);
+        // Bind explicitly: the SDK copies context objects, losing prototype methods.
+        trackAICrawlerResponse(request, response, ctx.waitUntil.bind(ctx), {
+            websiteId: "dfid_xfzlnqC3gBftSSeuTt5It",
+            domain: "edinabazi.com",
+        });
+        return response;
+    },
 } satisfies ExportedHandler<Env>;
