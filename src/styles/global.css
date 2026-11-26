@@ -1,92 +1,331 @@
 @import "tailwindcss";
 
+/* Quo's tokens (DESIGN.md in the Quo repo, by way of quobrowser.com): monochrome
+   greys as light and dark pairs, the system face at small sizes, quiet depth,
+   and the app's own motion curves. Light is the default; dark is chosen with
+   the switch beside the social links (ThemeSwitch.astro). */
+
 :root {
-    --black: #1a1a1a;
-    --white: #efefef;
-    --muted: #b0b0b0;
-    --border: #333333;
-    --surface: rgb(255 255 255 / 0.02);
+    --ground: #ffffff;
+    --frame: #f4f4f4;
+    --ink: #171717;
+    --on-ink: #ffffff;
+    --muted: #737373; /* a step darker than the app's #8c8c8c, for reading on the web */
+    --faint: #d4d4d4;
+    --hairline: #e8e8e8;
+    --wash: #efefef;
+    --hover: #f6f6f6;
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --ground: #1c1c1c;
+    --frame: #131313;
+    --ink: #ededed;
+    --on-ink: #1c1c1c;
+    --muted: #949494;
+    --faint: #525252;
+    --hairline: #333333;
+    --wash: #2d2d2d;
+    --hover: #262626;
     color-scheme: dark;
-    font-size: 14px;
 }
 
-@media (prefers-color-scheme: light) {
-    :root {
-        --black: #efefef;
-        --white: #1a1a1a;
-        --muted: #555555;
-        --border: #d0d0d0;
-        --surface: rgb(0 0 0 / 0.02);
-        color-scheme: light;
-    }
+/* The theme switch's circle: the new look is drawn over the old one and opened
+   by a clip-path, so neither does the default crossfade. */
+.theme-turning::view-transition-old(root),
+.theme-turning::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+.theme-turning::view-transition-new(root) {
+    z-index: 1;
 }
 
-@media (width >= 40rem) {
-    :root {
-        font-size: 16px;
-    }
-}
+/* dark: utilities follow the switch in the header, not the system setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-    --font-sans: var(--font-suisse-intl), sans-serif;
-    --color-black: var(--black);
-    --color-white: var(--white);
+    --color-ground: var(--ground);
+    --color-frame: var(--frame);
+    --color-ink: var(--ink);
+    --color-on-ink: var(--on-ink);
     --color-muted: var(--muted);
-    --color-border: var(--border);
-    --color-surface: var(--surface);
-    --spacing-container: 37.5rem;
-    --radius-avatar: 4rem;
-    --radius-cover: 2.5rem;
-    --radius-card: 4rem;
+    --color-faint: var(--faint);
+    --color-hairline: var(--hairline);
+    --color-wash: var(--wash);
+    --color-hover: var(--hover);
+
+    /* Older names, still used by the shader lab. */
+    --color-black: var(--ground);
+    --color-white: var(--ink);
+    --color-border: var(--hairline);
+    --color-surface: var(--hover);
 }
 
-@utility font-thicc {
-    font-weight: 500;
-}
+@theme {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro",
+        "Inter", system-ui, sans-serif;
 
-@utility squircle {
-    corner-shape: squircle;
+    --text-caption: 12px;
+    --text-caption--line-height: 16px;
+    --text-caption--letter-spacing: -0.005em;
+    --text-footnote: 13px;
+    --text-footnote--line-height: 18px;
+    --text-footnote--letter-spacing: -0.008em;
+    --text-body: 15px;
+    --text-body--line-height: 22px;
+    --text-body--letter-spacing: -0.012em;
+    --text-callout: 17px;
+    --text-callout--line-height: 22px;
+    --text-callout--letter-spacing: -0.016em;
+    --text-title: 22px;
+    --text-title--line-height: 26px;
+    --text-title--letter-spacing: -0.025em;
+    --text-display: 32px;
+    --text-display--line-height: 36px;
+    --text-display--letter-spacing: -0.036em;
+    --text-display-wide: 40px;
+    --text-display-wide--line-height: 44px;
+    --text-display-wide--letter-spacing: -0.04em;
+
+    --radius-xs: 5px;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.08);
+    --shadow-floating: 0 8px 20px rgb(0 0 0 / 0.14);
+    --shadow-overlay: 0 14px 30px rgb(0 0 0 / 0.3);
+
+    --ease-quick: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-settle: cubic-bezier(0.25, 1, 0.35, 1);
+    --ease-glide: cubic-bezier(0.3, 1.08, 0.4, 1);
+    --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+    --ease-rise: cubic-bezier(0.16, 1, 0.3, 1);
+    /* The page's own arrival: slower and softer than the app's, a gentle
+       ease-out with no snap at the start, since a page is read, not used. */
+    --ease-arrive: cubic-bezier(0.33, 1, 0.68, 1);
+
+    --animate-rise: rise 1000ms var(--ease-arrive) both;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+            filter: blur(8px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+            filter: none;
+        }
+    }
 }
 
 @layer base {
-    html,
-    body {
-        min-height: 100%;
+    html {
+        background: var(--ground);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
     }
-
     body {
-        @apply bg-black text-white antialiased;
-        font-weight: 400;
+        font-size: 15px;
+        line-height: 22px;
+        letter-spacing: -0.012em;
     }
-
+    ::selection {
+        background: var(--ink);
+        color: var(--ground);
+    }
+    :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+        border-radius: 6px;
+    }
     h1,
     h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-        font-weight: 500;
+    h3 {
+        font-weight: 600;
+        text-wrap: balance;
+    }
+    /* No word left alone on a paragraph's last line. */
+    p,
+    dd,
+    li {
+        text-wrap: pretty;
     }
 }
 
-.highlight {
+/* Arriving things rise in, one after another (DESIGN.md: Rise). */
+.rise {
+    animation: var(--animate-rise);
+    animation-delay: calc(var(--i, 0) * 120ms + 150ms);
+}
+
+/* A press gives a little (DESIGN.md: press). */
+.press {
+    transition:
+        transform 140ms var(--ease-quick),
+        background-color 140ms var(--ease-quick),
+        color 140ms var(--ease-quick),
+        border-color 140ms var(--ease-quick);
+}
+.press:active {
+    transform: scale(0.97);
+}
+
+/* The intro beside the work (index.astro). On a wide screen the page never rubber-bands, since the
+   intro would bounce with it. Where the intro fits the window ("split"), the page itself doesn't scroll:
+   main does, under the intro, so its own rubber-band moves only the work. The intro lets the pointer
+   through to it except on its links and buttons. */
+@media (min-width: 1024px) {
+    html {
+        overscroll-behavior: none;
+    }
+    html.split,
+    html.split body {
+        height: 100%;
+        overflow: hidden;
+    }
+    html.split [data-scroller] {
+        position: fixed;
+        inset: 0;
+        overflow-y: auto;
+        overscroll-behavior-y: auto;
+    }
+    html.split [data-intro] {
+        position: fixed;
+        top: 0;
+        width: 440px;
+        height: 100dvh;
+        pointer-events: none;
+    }
+    html.split [data-intro] :is(a, button) {
+        pointer-events: auto;
+    }
+}
+
+/* A plain text link: a thin underline that firms up under the pointer. */
+.text-link {
+    text-decoration: underline 1px color-mix(in srgb, var(--ink) 30%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms var(--ease-quick);
+}
+.text-link:hover {
+    text-decoration-color: var(--ink);
+}
+
+/* Clients named in a sentence (ClientLink.astro): plain words with a thin underline. Under the
+   pointer the name's logo pops in to its left, ringed in the page colour so it sits clean over
+   the comma before it, and the other names in the sentence step back to grey. */
+.client {
     position: relative;
+    white-space: nowrap;
+    color: var(--ink);
+    text-decoration: underline 1px color-mix(in srgb, var(--ink) 30%, transparent);
+    text-underline-offset: 3px;
+    transition:
+        color 200ms var(--ease-smooth),
+        text-decoration-color 200ms var(--ease-smooth);
 }
-
-.highlight-mark {
+.client:hover,
+.client:focus-visible {
+    text-decoration-color: var(--ink);
+}
+p:has(> .client:hover) > .client:not(:hover),
+p:has(> .client:focus-visible) > .client:not(:focus-visible) {
+    color: var(--muted);
+    text-decoration-color: color-mix(in srgb, var(--muted) 30%, transparent);
+}
+.client__logo {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 0.5rem;
-    background-image: url("/assets/highlight.svg");
-    background-repeat: no-repeat;
-    transform: translateY(85%);
+    right: calc(100% + 5px);
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow:
+        0 0 0 3px var(--ground),
+        inset 0 0 0 1px rgb(0 0 0 / 0.06);
     pointer-events: none;
+    opacity: 0;
+    transform: translate(4px, -50%) scale(0.8);
+    filter: blur(2px);
+    transition:
+        opacity 180ms,
+        transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.25),
+        filter 250ms;
+}
+.client:hover .client__logo,
+.client:focus-visible .client__logo {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+    filter: none;
 }
 
-@media (prefers-color-scheme: dark) and (hover: hover) and (pointer: fine) {
-    .project-card:hover {
-        --project-card-brightness: 1.2;
+/* Projects: the screenshot lifts a pixel and gathers a shadow under the pointer, and the arrow
+   nudges toward where the link goes. Slower to let go than to take. */
+.project-shot {
+    transition:
+        translate 550ms var(--ease-smooth),
+        box-shadow 550ms var(--ease-smooth),
+        border-color 550ms var(--ease-smooth),
+        scale 550ms var(--ease-smooth);
+}
+.project-arrow {
+    transition:
+        translate 550ms var(--ease-smooth),
+        color 550ms var(--ease-smooth);
+}
+@media (hover: hover) {
+    .project:hover .project-shot {
+        translate: 0 -2px;
+        border-color: var(--faint);
+        box-shadow:
+            0 1px 2px rgb(0 0 0 / 0.06),
+            0 16px 32px -18px rgb(0 0 0 / 0.3);
+        transition-duration: 320ms;
+        transition-timing-function: var(--ease-settle);
+    }
+    .project:hover .project-arrow {
+        translate: 1.5px -1.5px;
+        color: var(--ink);
+        transition-duration: 320ms;
+        transition-timing-function: var(--ease-settle);
+    }
+}
+.project:active .project-shot {
+    scale: 0.99;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-quick);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rise {
+        animation: none;
+    }
+    .press,
+    .press:active {
+        transition: none;
+        transform: none;
+    }
+    .project-shot,
+    .project-arrow,
+    .project:hover .project-shot,
+    .project:hover .project-arrow,
+    .project:active .project-shot {
+        transition: none;
+        translate: none;
+        scale: none;
+    }
+    .client,
+    .client__logo {
+        transition: none;
     }
 }

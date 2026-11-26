@@ -1,0 +1,15 @@
+---
+// A client named in a sentence: a quiet underline at rest; under the pointer its logo
+// pops in beside the name and the other names in the sentence step back to grey
+// (after officecommun.com). Styles in global.css.
+interface Props {
+    href: string;
+    icon: string;
+}
+
+const { href, icon } = Astro.props;
+---
+
+<a href={href} target="_blank" rel="nofollow" class="client"
+    ><img class="client__logo" src={icon} alt="" width="20" height="20" decoding="async" /><slot /></a
+>

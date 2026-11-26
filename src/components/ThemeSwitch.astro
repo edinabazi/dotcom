@@ -1,0 +1,88 @@
+---
+// Light or dark, icon only. A sun in light; in dark its rays spin away while
+// the disc grows and a shadow slides across it into a moon. The page changes
+// with a circle opening out of the button. Light is the default, and the
+// choice is kept for next time (Layout.astro puts it back before the first paint).
+// Each copy gets its own mask id, since the page can show more than one.
+const maskId = `theme-switch-moon-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<button type="button" class="theme-switch press" data-theme-switch aria-label="Switch to dark mode">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <mask id={maskId}>
+      <rect width="24" height="24" fill="white" />
+      <circle class="bite" cx="12" cy="12" r="7" fill="black" />
+    </mask>
+    <circle class="disc" cx="12" cy="12" r="4.5" fill="currentColor" mask={`url(#${maskId})`} />
+    <g class="rays" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M12 2.75v1.5M12 19.75v1.5M2.75 12h1.5M19.75 12h1.5M5.46 5.46l1.06 1.06M17.48 17.48l1.06 1.06M5.46 18.54l1.06-1.06M17.48 6.52l1.06-1.06" />
+    </g>
+  </svg>
+</button>
+
+<style>
+  .theme-switch {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    color: var(--muted);
+  }
+  .theme-switch:hover { color: var(--ink); background: var(--hover); }
+  .theme-switch svg { width: 18px; height: 18px; overflow: visible; }
+  .disc, .bite, .rays { transform-box: view-box; transform-origin: 12px 12px; }
+  /* Light: a sun. The shadow waits off the disc's top right. */
+  .disc { transition: transform 420ms var(--ease-settle); }
+  .bite { transform: translate(11px, -11px); transition: transform 420ms var(--ease-out); }
+  .rays { transition: transform 420ms var(--ease-out), opacity 260ms var(--ease-out); }
+  /* Dark: the rays turn away, the disc grows, the shadow slides in. */
+  :global([data-theme="dark"]) .disc { transform: scale(1.65); }
+  :global([data-theme="dark"]) .bite { transform: translate(4.5px, -4.5px); }
+  :global([data-theme="dark"]) .rays { transform: rotate(-90deg) scale(0.4); opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .disc, .bite, .rays { transition: none; }
+  }
+</style>
+
+<script>
+  const root = document.documentElement
+  const out = "cubic-bezier(0.23, 1, 0.32, 1)" // Quo's `out` curve, DESIGN.md › Motion
+  const still = matchMedia("(prefers-reduced-motion: reduce)")
+
+  function apply(theme: "light" | "dark") {
+    if (theme === "dark") root.dataset.theme = "dark"
+    else delete root.dataset.theme
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = theme === "dark" ? "#1c1c1c" : "#ffffff"
+    for (const button of document.querySelectorAll("[data-theme-switch]")) {
+      button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode")
+    }
+    try {
+      if (theme === "dark") localStorage.setItem("theme", "dark")
+      else localStorage.removeItem("theme")
+    } catch {}
+  }
+
+  apply(root.dataset.theme === "dark" ? "dark" : "light")
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-switch]")) {
+    button.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark"
+      if (still.matches || !document.startViewTransition || document.visibilityState !== "visible") return apply(next)
+      // The new look opens out of the button as a circle, over the old one.
+      const box = button.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      const y = box.top + box.height / 2
+      const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+      root.classList.add("theme-turning")
+      const turn = document.startViewTransition(() => apply(next))
+      turn.ready.then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+          { duration: 620, easing: out, pseudoElement: "::view-transition-new(root)" },
+        )
+      })
+      turn.finished.finally(() => root.classList.remove("theme-turning"))
+    })
+  }
+</script>

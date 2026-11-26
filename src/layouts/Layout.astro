@@ -1,5 +1,4 @@
 ---
-import { Font } from "astro:assets";
 import "../styles/global.css";
 
 interface Props {
@@ -50,7 +49,7 @@ const personSchema = {
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/png" href="/favicon.png" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonicalUrl} />
@@ -89,9 +88,19 @@ const personSchema = {
 			});
 		</script>
 		<title>{title}</title>
-		<Font cssVariable="--font-suisse-intl" preload />
+		<meta name="theme-color" content="#ffffff" />
+		<meta name="color-scheme" content="light" />
+		<!-- Light unless dark was chosen with the switch, set before the first paint so dark never flashes light. -->
+		<script is:inline>
+			try {
+				if (localStorage.getItem("theme") === "dark") {
+					document.documentElement.dataset.theme = "dark";
+					document.querySelector('meta[name="theme-color"]').content = "#1c1c1c";
+				}
+			} catch {}
+		</script>
 	</head>
-	<body class="font-sans">
+	<body class="min-h-dvh bg-ground text-ink">
 		<slot />
 	</body>
 </html>

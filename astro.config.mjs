@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -15,28 +15,6 @@ import react from '@astrojs/react';
 export default defineConfig({
   site: 'https://edinabazi.com',
 
-  fonts: [
-    {
-      provider: fontProviders.local(),
-      name: 'Suisse Intl',
-      cssVariable: '--font-suisse-intl',
-      fallbacks: ['sans-serif'],
-      options: {
-        variants: [
-          {
-            src: ['./src/fonts/SuisseIntl-Regular.woff2'],
-            weight: 400,
-            style: 'normal',
-          },
-          {
-            src: ['./src/fonts/SuisseIntl-Medium.woff2'],
-            weight: 500,
-            style: 'normal',
-          },
-        ],
-      },
-    },
-  ],
 
   vite: {
     plugins: [tailwindcss()]

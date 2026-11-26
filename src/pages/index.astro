@@ -1,12 +1,21 @@
 ---
-import FadeIn from "../components/FadeIn";
-import Highlight from "../components/Highlight";
-import ProjectCard from "../components/ProjectCard";
-import SiteHeader from "../components/SiteHeader.astro";
+import ClientLink from "../components/ClientLink.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import ThemeSwitch from "../components/ThemeSwitch.astro";
 import SocialLinks from "../components/SocialLinks.astro";
 import Layout from "../layouts/Layout.astro";
 
 const projects = [
+    {
+        title: "Quo",
+        description: "A tiny Mac browser that feels and works like Arc.",
+        href: "https://quobrowser.com/",
+        iconSrc: "/assets/quo-icon.webp",
+        iconSrcDark: "/assets/quo-icon-light.webp",
+        coverSrc: "/assets/quo-cover.webp",
+        coverAlt: "Quo browser screenshot",
+        projectType: "open_source",
+    },
     {
         title: "Playhead",
         description: "A beautiful, waveform-based, local music player.",
@@ -25,7 +34,7 @@ const projects = [
         coverAlt: "Kompakt app screenshot",
         projectType: "open_source",
     },
-];
+] as const;
 
 const workProjects = [
     {
@@ -46,7 +55,9 @@ const workProjects = [
         coverAlt: "Dora website preview",
         projectType: "studio",
     },
-];
+] as const;
+
+const year = new Date().getFullYear();
 ---
 
 <Layout
@@ -54,261 +65,182 @@ const workProjects = [
     description="Edin Abazi is a design engineer and founder building brands, websites, apps, and software with a strong point of view on taste, craft, and shipping."
     shortDescription="Design engineer, founder, and product builder working across design, code, branding, software, and open source."
 >
-    <main class="min-h-screen bg-black px-6 py-8 sm:py-20 text-white sm:px-8">
+    <main data-scroller tabindex="-1" class="outline-none">
         <div
-            class="mx-auto flex w-full max-w-container flex-col gap-12 sm:gap-20"
+            class="mx-auto grid w-full max-w-[35rem] gap-16 px-5 sm:gap-20 sm:px-8 lg:max-w-[1160px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-20 xl:gap-28"
         >
-            <FadeIn client:load>
-                <SiteHeader />
-            </FadeIn>
+            <!-- Who I am stays put while the work scrolls past (how, set by the script below). -->
+            <aside>
+            <div
+                data-intro
+                class="flex flex-col gap-16 pt-8 sm:pt-16 lg:sticky lg:min-h-dvh lg:pb-10"
+                style="top: min(0px, calc(100dvh - var(--intro-h, 0px)))"
+            >
+                <section class="rise flex flex-col gap-5" style="--i:0">
+                    <!-- Name and role, set like a project's caption: icon, title, line. -->
+                    <div class="flex items-start gap-3">
+                        <img
+                            src="/assets/avatar.webp"
+                            alt=""
+                            class="mt-px size-[38px] shrink-0 rounded-[8.5px] object-cover shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.1)]"
+                        />
+                        <div class="min-w-0">
+                            <h1 class="text-callout text-ink">Edin Abazi</h1>
+                            <p class="text-footnote text-muted">Founder, design &amp; GTM engineer</p>
+                        </div>
+                    </div>
 
-            <FadeIn client:load delay={0.08} className="flex flex-col gap-6">
-                <h1
-                    class="text-4xl sm:text-[42px] leading-none sm:leading-[1.05] tracking-tighter text-white"
-                >
-                    I design and build how <br /> tech companies go to market
-                </h1>
-
-                <div
-                    class="flex flex-col gap-5 text-lg leading-[1.45] tracking-[-0.04em] text-muted [&_a]:text-white [&_a]:hover:underline"
-                >
-                    <p class="text-balance">
-                        I work across positioning, branding, design and GTM
-                        engineering, taking ideas from an unclear business
-                        problem to a polished, shipped system.
-                    </p>
-                    <p class="text-balance">
-                        That might mean defining the product direction,
-                        sharpening the offer, designing the interface, building
-                        the website, creating an internal tool, automating a
-                        workflow, or connecting the technical infrastructure
-                        behind it all.
-                    </p>
-                    <p class="text-balance">
-                        Over the past 12 years, I’ve helped build brands,
-                        websites, products and growth systems for tech companies
-                        like <a
-                            href="https://upkeep.com"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/upkeep.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 -translate-y-px rounded-[2px] align-[-0.125em]"
-                            />UpKeep</a
-                        >, <a
-                            href="https://emotive.io"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/emotive.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 -translate-y-px rounded-[2px] align-[-0.125em]"
-                            />Emotive</a
-                        >, <a
-                            href="https://doctronic.ai"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="https://www.doctronic.ai/favicon.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 -translate-y-px rounded-[2px] align-[-0.125em]"
-                            />Doctronic</a
-                        >, <a
-                            href="https://animalz.co"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="https://www.animalz.co/favicon.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 -translate-y-px rounded-[2px] align-[-0.125em]"
-                            />Animalz</a
-                        >, and <a
-                            href="https://growthx.ai"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/growthx.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 -translate-y-px rounded-[2px] align-[-0.125em]"
-                            />GrowthX</a
-                        >.
-                    </p>
-                    <p class="text-balance">
-                        I've also worked on projects for companies such as&nbsp;
+                    <div class="flex flex-col gap-3 text-muted">
+                        <p class="text-ink">
+                            I design and build how tech companies go to market,
+                            working across positioning, branding, design and GTM
+                            engineering to take ideas from an unclear business
+                            problem to a polished, shipped system.
+                        </p>
+                        <p>
+                            That might mean sharpening the offer and the product
+                            direction, designing the interface and the website,
+                            or building the internal tools, automations and
+                            infrastructure behind it all.
+                        </p>
+                        <p>
+                            Over the past 12 years, I’ve helped build brands, websites, products and growth systems for tech companies like <ClientLink href="https://upkeep.com" icon="/assets/favicons/upkeep.png">UpKeep</ClientLink>, <ClientLink href="https://emotive.io" icon="/assets/favicons/emotive.png">Emotive</ClientLink>, <ClientLink href="https://doctronic.ai" icon="https://www.doctronic.ai/favicon.svg">Doctronic</ClientLink>, <ClientLink href="https://animalz.co" icon="https://www.animalz.co/favicon.png">Animalz</ClientLink>, and <ClientLink href="https://growthx.ai" icon="/assets/favicons/growthx.png">GrowthX</ClientLink>.
+                        </p>
+                        <p>
+                            I’ve also worked on projects for companies such as <ClientLink href="https://webflow.com/" icon="/assets/favicons/webflow.png">Webflow</ClientLink>, <ClientLink href="https://ramp.com/" icon="/assets/favicons/ramp.png">Ramp</ClientLink>, <ClientLink href="https://surgehq.ai/" icon="/assets/favicons/surge.png">Surge</ClientLink>, <ClientLink href="https://abnormal.ai/" icon="/assets/favicons/abnormal.png">Abnormal</ClientLink>, and <ClientLink href="https://augmentcode.com" icon="/assets/favicons/augment.png">Augment Code</ClientLink>.
+                        </p>
+                    </div>
+                    <div>
                         <a
-                            href="https://webflow.com/"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/webflow.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 rounded-[2px] align-[-0.125em]"
-                            />Webflow</a
-                        >, <a
-                            href="https://ramp.com/"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/ramp.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 rounded-[2px] align-[-0.125em]"
-                            />Ramp</a
-                        >, <a
-                            href="https://surgehq.ai/"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/surge.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 rounded-[2px] align-[-0.125em]"
-                            />Surge</a
-                        >, <a
-                            href="https://abnormal.ai/"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/abnormal.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 rounded-[2px] align-[-0.125em]"
-                            />Abnormal</a
-                        >, and <a
-                            href="https://augmentcode.com"
-                            target="_blank"
-                            rel="nofollow"
-                            class="whitespace-nowrap"
-                            ><img
-                                src="/assets/favicons/augment.png"
-                                alt=""
-                                aria-hidden="true"
-                                class="ml-0.5 mr-1 inline-block size-4 rounded-[2px] align-[-0.125em]"
-                            />Augment Code</a
-                        >.
-                    </p>
-                </div>
-            </FadeIn>
-
-            <section class="flex flex-col gap-8">
-                <FadeIn
-                    client:load
-                    delay={0.16}
-                    className="flex flex-col gap-4"
-                >
-                    <h2
-                        class="text-4xl sm:text-[42px] leading-none tracking-[-0.04em] text-white"
-                    >
-                        Studio work
-                    </h2>
-                    <div
-                        class="flex flex-col gap-5 text-lg leading-[1.45] tracking-[-0.04em] text-muted"
-                    >
-                        <p class="text-balance">
-                            I co-founded Raze to work closer to the full arc of
-                            building: positioning, brand, website, product,
-                            growth, and the engineering needed to make it all
-                            real.
-                        </p>
-                    </div>
-                </FadeIn>
-
-                <div class="flex flex-col gap-8">
-                    {
-                        workProjects.map((project, index) => (
-                            <ProjectCard
-                                client:load
-                                delay={0.24 + index * 0.08}
-                                {...project}
-                            />
-                        ))
-                    }
-                </div>
-            </section>
-
-            <section class="flex flex-col gap-8">
-                <FadeIn
-                    client:load
-                    delay={0.28}
-                    className="flex flex-col gap-6"
-                >
-                    <h2
-                        class="text-4xl sm:text-[42px] leading-none tracking-[-0.04em] text-white"
-                    >
-                        Open source work
-                    </h2>
-                    <div
-                        class="flex flex-col gap-5 text-lg leading-[1.45] tracking-[-0.04em] text-muted"
-                    >
-                        <p class="text-balance">
-                            Most of what I know came from the open source
-                            community. <br class="hidden sm:inline" />I'm
-                            forever grateful to the community, and this is my
-                            way of giving back.
-                        </p>
-                        <p class="text-balance">
-                            Every project listed here is fully branded,
-                            designed, developed, and maintained solely by me.
-                        </p>
-                    </div>
-                </FadeIn>
-
-                <div class="flex flex-col gap-8">
-                    {
-                        projects.map((project, index) => (
-                            <ProjectCard
-                                client:load
-                                delay={0.36 + index * 0.08}
-                                {...project}
-                            />
-                        ))
-                    }
-                </div>
-            </section>
-
-            <section>
-                <FadeIn
-                    client:load
-                    delay={0.48}
-                    className="flex flex-col gap-4 py-24"
-                >
-                    <h2
-                        class="text-4xl sm:text-[42px] leading-none tracking-[-0.04em] text-white"
-                    >
-                        Get in touch
-                    </h2>
-                    <p
-                        class="text-lg leading-[1.45] tracking-[-0.04em] text-pretty"
-                    >
-                        If you’re working on something ambitious and think I
-                        could help, <br /><a
                             href="mailto:hello@edinabazi.com"
-                            class="text-white hover:underline"
-                            >send me an email</a
-                        >.
-                    </p>
-                </FadeIn>
-            </section>
+                            data-track-email-link
+                            data-location="intro"
+                            class="text-link text-ink"
+                            >Email me</a
+                        >
+                    </div>
+                </section>
 
-            <footer class="flex justify-center pb-8 sm:hidden">
-                <SocialLinks location="footer" />
-            </footer>
+                <footer class="rise mt-auto hidden items-center justify-between gap-4 text-footnote text-muted lg:flex" style="--i:1">
+                    <p class="tabular-nums">© {year} Edin Abazi</p>
+                    <div class="-mr-2 flex items-center gap-1">
+                        <SocialLinks location="sidebar" />
+                        <ThemeSwitch />
+                    </div>
+                </footer>
+            </div>
+            </aside>
+
+            <div class="flex min-w-0 flex-col gap-16 pb-10 sm:gap-20 lg:pt-16">
+                <section class="flex flex-col gap-6">
+                    <div class="rise flex flex-col gap-3" style="--i:3">
+                        <h2 class="text-title text-ink">Studio work</h2>
+                        <p class="text-muted">
+                            I co-founded Raze to work closer to the full arc of
+                            building: positioning, brand, website, product, growth,
+                            and the engineering needed to make it all real.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-10">
+                        {workProjects.map((project, index) => (
+                            <ProjectCard i={4 + index} {...project} />
+                        ))}
+                    </div>
+                </section>
+                <section class="flex flex-col gap-6">
+                    <div class="rise flex flex-col gap-3" style="--i:6">
+                        <h2 class="text-title text-ink">Open source work</h2>
+                        <div class="flex flex-col gap-3 text-muted">
+                            <p>
+                                Most of what I know came from the open source
+                                community. I’m forever grateful to the community,
+                                and this is my way of giving back.
+                            </p>
+                            <p>
+                                Every project listed here is fully branded,
+                                designed, developed, and maintained solely by me.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- The first one (Quo) takes the width; the rest sit two to a row. -->
+                    <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2">
+                        {projects.map((project, index) => (
+                            <div class:list={[index === 0 && "sm:col-span-2"]}>
+                                <ProjectCard i={7 + index} size={index === 0 ? "large" : "small"} {...project} />
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <footer
+                    class="flex items-center justify-between gap-4 border-t border-hairline pt-5 text-footnote text-muted lg:hidden"
+                >
+                    <p class="tabular-nums">© {year} Edin Abazi</p>
+                    <div class="-mr-2 flex items-center gap-1">
+                        <SocialLinks location="footer" />
+                        <ThemeSwitch />
+                    </div>
+                </footer>
+            </div>
         </div>
     </main>
 </Layout>
+
+<script>
+    import { trackEvent } from "../lib/analytics";
+
+    // On a wide screen where the intro fits, the page itself doesn't scroll: the work scrolls in its own
+    // area (main) and the intro sits outside that motion, so when Safari rubber-bands at either end only
+    // the work bounces. Where the intro doesn't fit, the page scrolls as usual and the intro sticks by its
+    // bottom edge instead of hiding it.
+    const intro = document.querySelector<HTMLElement>("[data-intro]");
+    const scroller = document.querySelector<HTMLElement>("[data-scroller]");
+    const root = document.documentElement;
+    const wide = matchMedia("(min-width: 1024px)");
+    if (intro && scroller) {
+        let last = "";
+        const fit = () => {
+            intro.style.minHeight = "0px";
+            intro.style.height = "auto";
+            const height = intro.offsetHeight;
+            intro.style.minHeight = "";
+            intro.style.height = "";
+            const split = wide.matches && height <= innerHeight;
+            const key = `${height}:${innerHeight}:${split}`;
+            if (key === last) return;
+            last = key;
+            intro.style.setProperty("--intro-h", `${height}px`);
+            if (split === root.classList.contains("split")) return;
+            // Carry the reading position across, whichever way it switches.
+            const at = split ? scrollY : scroller.scrollTop;
+            root.classList.toggle("split", split);
+            if (split) {
+                scroller.scrollTop = at;
+                scroller.focus({ preventScroll: true });
+            } else {
+                scrollTo(0, at);
+            }
+        };
+        fit();
+        addEventListener("resize", fit);
+        new ResizeObserver(fit).observe(intro);
+
+        // The intro lets the wheel through to the work beneath it, except over its links and buttons,
+        // which pass it on here.
+        intro.addEventListener(
+            "wheel",
+            (event) => {
+                if (!root.classList.contains("split")) return;
+                event.preventDefault();
+                scroller.scrollBy({ top: event.deltaY });
+            },
+            { passive: false },
+        );
+    }
+
+    for (const link of document.querySelectorAll<HTMLElement>("[data-track-email-link]:not([data-track-social-link])")) {
+        link.addEventListener("click", () => trackEvent("email_clicked", { location: link.dataset.location }));
+    }
+</script>
