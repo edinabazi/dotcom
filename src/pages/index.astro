@@ -74,11 +74,11 @@ const year = new Date().getFullYear();
             <div
                 data-intro
                 class="flex flex-col gap-16 pt-8 sm:pt-16 lg:sticky lg:min-h-dvh lg:pb-10"
-                style="top: min(0px, calc(100dvh - var(--intro-h, 0px)))"
+                style="top: min(0px, calc(100dvh - var(--intro-h, 0px))); --rise-step: 60ms"
             >
-                <section class="rise flex flex-col gap-5" style="--i:0">
+                <section class="flex flex-col gap-5">
                     <!-- Name and role, set like a project's caption: icon, title, line. -->
-                    <div class="flex items-start gap-3">
+                    <div class="rise flex items-start gap-3" style="--i:0">
                         <img
                             src="/assets/avatar.webp"
                             alt=""
@@ -91,26 +91,26 @@ const year = new Date().getFullYear();
                     </div>
 
                     <div class="flex flex-col gap-3 text-muted">
-                        <p class="text-ink">
+                        <p class="rise text-ink" style="--i:1">
                             I design and build how tech companies go to market,
                             working across positioning, branding, design and GTM
                             engineering to take ideas from an unclear business
                             problem to a polished, shipped system.
                         </p>
-                        <p>
+                        <p class="rise" style="--i:2">
                             That might mean sharpening the offer and the product
                             direction, designing the interface and the website,
                             or building the internal tools, automations and
                             infrastructure behind it all.
                         </p>
-                        <p>
+                        <p class="rise" style="--i:3">
                             Over the past 12 years, I’ve helped build brands, websites, products and growth systems for tech companies like <ClientLink href="https://upkeep.com" icon="/assets/favicons/upkeep.png">UpKeep</ClientLink>, <ClientLink href="https://emotive.io" icon="/assets/favicons/emotive.png">Emotive</ClientLink>, <ClientLink href="https://doctronic.ai" icon="https://www.doctronic.ai/favicon.svg">Doctronic</ClientLink>, <ClientLink href="https://animalz.co" icon="https://www.animalz.co/favicon.png">Animalz</ClientLink>, and <ClientLink href="https://growthx.ai" icon="/assets/favicons/growthx.png">GrowthX</ClientLink>.
                         </p>
-                        <p>
+                        <p class="rise" style="--i:4">
                             I’ve also worked on projects for companies such as <ClientLink href="https://webflow.com/" icon="/assets/favicons/webflow.png">Webflow</ClientLink>, <ClientLink href="https://ramp.com/" icon="/assets/favicons/ramp.png">Ramp</ClientLink>, <ClientLink href="https://surgehq.ai/" icon="/assets/favicons/surge.png">Surge</ClientLink>, <ClientLink href="https://abnormal.ai/" icon="/assets/favicons/abnormal.png">Abnormal</ClientLink>, and <ClientLink href="https://augmentcode.com" icon="/assets/favicons/augment.png">Augment Code</ClientLink>.
                         </p>
                     </div>
-                    <div>
+                    <div class="rise" style="--i:5">
                         <a
                             href="mailto:hello@edinabazi.com"
                             data-track-email-link
@@ -121,7 +121,7 @@ const year = new Date().getFullYear();
                     </div>
                 </section>
 
-                <footer class="rise mt-auto hidden items-center justify-between gap-4 text-footnote text-muted lg:flex" style="--i:1">
+                <footer class="rise mt-auto hidden items-center justify-between gap-4 text-footnote text-muted lg:flex" style="--i:6">
                     <p class="tabular-nums">© {year} Edin Abazi</p>
                     <div class="-mr-2 flex items-center gap-1">
                         <SocialLinks location="sidebar" />
@@ -131,9 +131,10 @@ const year = new Date().getFullYear();
             </div>
             </aside>
 
-            <div class="flex min-w-0 flex-col gap-16 pb-10 sm:gap-20 lg:pt-16">
+            <!-- The work rises in once the intro has: its seven rows at 60ms, then its own at 120ms. -->
+            <div class="flex min-w-0 flex-col gap-16 pb-10 sm:gap-20 lg:pt-16" style="--rise-start: 570ms">
                 <section class="flex flex-col gap-6">
-                    <div class="rise flex flex-col gap-3" style="--i:3">
+                    <div class="rise flex flex-col gap-3" style="--i:0">
                         <h2 class="text-title text-ink">Studio work</h2>
                         <p class="text-muted">
                             I co-founded Raze to work closer to the full arc of
@@ -144,12 +145,12 @@ const year = new Date().getFullYear();
 
                     <div class="flex flex-col gap-10">
                         {workProjects.map((project, index) => (
-                            <ProjectCard i={4 + index} {...project} />
+                            <ProjectCard i={1 + index} {...project} />
                         ))}
                     </div>
                 </section>
                 <section class="flex flex-col gap-6">
-                    <div class="rise flex flex-col gap-3" style="--i:6">
+                    <div class="rise flex flex-col gap-3" style="--i:3">
                         <h2 class="text-title text-ink">Open source work</h2>
                         <div class="flex flex-col gap-3 text-muted">
                             <p>
@@ -168,7 +169,7 @@ const year = new Date().getFullYear();
                     <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2">
                         {projects.map((project, index) => (
                             <div class:list={[index === 0 && "sm:col-span-2"]}>
-                                <ProjectCard i={7 + index} size={index === 0 ? "large" : "small"} {...project} />
+                                <ProjectCard i={4 + index} size={index === 0 ? "large" : "small"} {...project} />
                             </div>
                         ))}
                     </div>

@@ -164,7 +164,7 @@
 /* Arriving things rise in, one after another (DESIGN.md: Rise). */
 .rise {
     animation: var(--animate-rise);
-    animation-delay: calc(var(--i, 0) * 120ms + 150ms);
+    animation-delay: calc(var(--rise-start, 150ms) + var(--i, 0) * var(--rise-step, 120ms));
 }
 
 /* A press gives a little (DESIGN.md: press). */
