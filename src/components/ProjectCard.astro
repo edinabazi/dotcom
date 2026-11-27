@@ -8,6 +8,8 @@ interface Props {
     iconSrc: string;
     /** A version of the icon for the dark theme, when the usual one would vanish into it. */
     iconSrcDark?: string;
+    /** A hairline round the icon, for one whose edge would vanish into the page (a white tile). */
+    iconStroke?: boolean;
     coverSrc: string;
     coverAlt: string;
     projectType: "studio" | "open_source";
@@ -21,6 +23,7 @@ const {
     href,
     iconSrc,
     iconSrcDark,
+    iconStroke = false,
     coverSrc,
     coverAlt,
     projectType,
@@ -29,7 +32,10 @@ const {
 } = Astro.props;
 const large = size === "large";
 // Large icons stand as tall as the name and line beside them (22px + 18px), less a pixel top and bottom; small ones sit on the name.
-const icon = large ? "mt-px size-[38px] rounded-[8.5px]" : "mt-0.5 size-6 rounded-[6px]";
+const icon = [
+    large ? "mt-px size-[38px] rounded-[8.5px]" : "mt-0.5 size-6 rounded-[6px]",
+    iconStroke && "outline-1 -outline-offset-1 outline-ink/10",
+].filter(Boolean).join(" ");
 ---
 
 <a
@@ -40,7 +46,7 @@ const icon = large ? "mt-px size-[38px] rounded-[8.5px]" : "mt-0.5 size-6 rounde
     data-project-name={title}
     data-project-type={projectType}
     style={`--i: ${i}`}
-    class="project group rise flex flex-col gap-3"
+    class:list={["project group rise flex flex-col", "gap-3"]}
 >
     <div class="project-shot overflow-hidden rounded-lg border border-hairline bg-frame">
         <img
@@ -68,7 +74,7 @@ const icon = large ? "mt-px size-[38px] rounded-[8.5px]" : "mt-0.5 size-6 rounde
         )}
         <div class="min-w-0 flex-1">
             <h3 class="text-callout text-ink">{title}</h3>
-            <p class="text-footnote text-muted">{description}</p>
+            <p class:list={["text-footnote text-muted", !large && "mt-1 leading-4"]}>{description}</p>
         </div>
         <svg
             viewBox="0 0 16 16"

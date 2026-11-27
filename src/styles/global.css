@@ -63,19 +63,23 @@
     --color-surface: var(--hover);
 }
 
+/* Inter (OFL, variable) for devices without Apple's system font. Apple devices get system-ui
+   (html.apple, set before paint in Layout.astro) and Safari matches -apple-system, so they never
+   download it. */
+@font-face { font-family: "Inter"; font-weight: 100 900; font-style: normal; font-display: swap; src: url("/fonts/Inter-Variable.woff2") format("woff2"); }
+
 @theme {
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro",
-        "Inter", system-ui, sans-serif;
+    --font-sans: -apple-system, "Inter", sans-serif;
 
     --text-caption: 12px;
     --text-caption--line-height: 16px;
     --text-caption--letter-spacing: -0.005em;
     --text-footnote: 13px;
     --text-footnote--line-height: 18px;
-    --text-footnote--letter-spacing: -0.008em;
+    --text-footnote--letter-spacing: -0.02em;
     --text-body: 15px;
     --text-body--line-height: 22px;
-    --text-body--letter-spacing: -0.012em;
+    --text-body--letter-spacing: -0.03em;
     --text-callout: 17px;
     --text-callout--line-height: 22px;
     --text-callout--letter-spacing: -0.016em;
@@ -131,12 +135,18 @@
         color: var(--ink);
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
     }
+    html.apple {
+        --font-sans: system-ui, -apple-system, sans-serif;
+    }
     body {
+        /* Text reads as page, not as a field: no I-beam over it. Links keep their pointer. */
+        cursor: default;
         font-size: 15px;
         line-height: 22px;
-        letter-spacing: -0.012em;
+        letter-spacing: -0.03em;
     }
     ::selection {
         background: var(--ink);

@@ -98,6 +98,11 @@ const personSchema = {
 					document.querySelector('meta[name="theme-color"]').content = "#1c1c1c";
 				}
 			} catch {}
+			// Apple devices read in their own system font (SF); everyone else gets Inter.
+			// Chrome folds BlinkMacSystemFont into system-ui on every platform, so this can't be done in CSS alone.
+			if (/mac|iphone|ipad|ipod|ios/i.test(navigator.userAgentData?.platform || navigator.platform)) {
+				document.documentElement.classList.add("apple");
+			}
 		</script>
 	</head>
 	<body class="min-h-dvh bg-ground text-ink">

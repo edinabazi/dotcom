@@ -18,7 +18,7 @@ const projects = [
     },
     {
         title: "Playhead",
-        description: "A beautiful, waveform-based, local music player.",
+        description: "A waveform-based local music player.",
         href: "https://playheadapp.com/",
         iconSrc: "/assets/playhead-icon.webp",
         coverSrc: "/assets/playhead-cover.webp",
@@ -27,7 +27,7 @@ const projects = [
     },
     {
         title: "Kompakt",
-        description: "A beautiful, native media compression & conversion app.",
+        description: "A native Mac app for compressing media.",
         href: "https://kompaktapp.com/",
         iconSrc: "/assets/kompakt-icon.webp",
         coverSrc: "/assets/kompakt-cover.webp",
@@ -39,7 +39,7 @@ const projects = [
 const workProjects = [
     {
         title: "Raze",
-        description: "A hyper-specialized full-stack brand and web studio.",
+        description: "A brand and web studio.",
         href: "https://razegrowth.com/",
         iconSrc: "/assets/raze-icon.webp",
         coverSrc: "/assets/raze-cover.webp",
@@ -55,15 +55,25 @@ const workProjects = [
         coverAlt: "Dora website preview",
         projectType: "studio",
     },
+    {
+        title: "Skayle",
+        description: "Tracks AI search visibility, then writes the content to grow it.",
+        href: "https://skayle.ai/",
+        iconSrc: "/assets/skayle-icon.webp",
+        iconStroke: true,
+        coverSrc: "/assets/skayle-cover.webp",
+        coverAlt: "Skayle website preview",
+        projectType: "studio",
+    },
 ] as const;
 
 const year = new Date().getFullYear();
 ---
 
 <Layout
-    title="Edin Abazi - Design Engineer, Founder & Product Builder"
-    description="Edin Abazi is a design engineer and founder building brands, websites, apps, and software with a strong point of view on taste, craft, and shipping."
-    shortDescription="Design engineer, founder, and product builder working across design, code, branding, software, and open source."
+    title="Edin Abazi - Founder, design & GTM engineer"
+    description="I help companies figure out how they go to market, then design and build it: the positioning, the brand, the website, and the GTM engineering behind it all."
+    shortDescription="Founder, design & GTM engineer. Co-founder of Raze, and maker of Quo, Playhead, and Kompakt."
 >
     <main data-scroller tabindex="-1" class="outline-none">
         <div
@@ -92,22 +102,19 @@ const year = new Date().getFullYear();
 
                     <div class="flex flex-col gap-3 text-muted">
                         <p class="rise text-ink" style="--i:1">
-                            I design and build how tech companies go to market,
-                            working across positioning, branding, design and GTM
-                            engineering to take ideas from an unclear business
-                            problem to a polished, shipped system.
+                            I help companies figure out how they go to
+                            market, then design and build it: the positioning,
+                            the brand, the website, and the GTM engineering
+                            behind it all.
                         </p>
                         <p class="rise" style="--i:2">
-                            That might mean sharpening the offer and the product
-                            direction, designing the interface and the website,
-                            or building the internal tools, automations and
-                            infrastructure behind it all.
+                            These days I&nbsp;do most of it through <ClientLink href="https://razegrowth.com/" icon="/assets/raze-icon.webp">Raze</ClientLink>, the brand and web studio I&nbsp;co-founded.
                         </p>
                         <p class="rise" style="--i:3">
-                            Over the past 12 years, I’ve helped build brands, websites, products and growth systems for tech companies like <ClientLink href="https://upkeep.com" icon="/assets/favicons/upkeep.png">UpKeep</ClientLink>, <ClientLink href="https://emotive.io" icon="/assets/favicons/emotive.png">Emotive</ClientLink>, <ClientLink href="https://doctronic.ai" icon="https://www.doctronic.ai/favicon.svg">Doctronic</ClientLink>, <ClientLink href="https://animalz.co" icon="https://www.animalz.co/favicon.png">Animalz</ClientLink>, and <ClientLink href="https://growthx.ai" icon="/assets/favicons/growthx.png">GrowthX</ClientLink>.
+                            For the past 12 years I’ve done this for companies like <ClientLink href="https://upkeep.com" icon="/assets/favicons/upkeep.png">UpKeep</ClientLink>, <ClientLink href="https://emotive.io" icon="/assets/favicons/emotive.png">Emotive</ClientLink>, <ClientLink href="https://doctronic.ai" icon="https://www.doctronic.ai/favicon.svg">Doctronic</ClientLink>, <ClientLink href="https://animalz.co" icon="https://www.animalz.co/favicon.png">Animalz</ClientLink>, and <ClientLink href="https://growthx.ai" icon="/assets/favicons/growthx.png">GrowthX</ClientLink>.
                         </p>
                         <p class="rise" style="--i:4">
-                            I’ve also worked on projects for companies such as <ClientLink href="https://webflow.com/" icon="/assets/favicons/webflow.png">Webflow</ClientLink>, <ClientLink href="https://ramp.com/" icon="/assets/favicons/ramp.png">Ramp</ClientLink>, <ClientLink href="https://surgehq.ai/" icon="/assets/favicons/surge.png">Surge</ClientLink>, <ClientLink href="https://abnormal.ai/" icon="/assets/favicons/abnormal.png">Abnormal</ClientLink>, and <ClientLink href="https://augmentcode.com" icon="/assets/favicons/augment.png">Augment Code</ClientLink>.
+                            I’ve also chipped in on projects for <ClientLink href="https://webflow.com/" icon="/assets/favicons/webflow.png">Webflow</ClientLink>, <ClientLink href="https://ramp.com/" icon="/assets/favicons/ramp.png">Ramp</ClientLink>, <ClientLink href="https://surgehq.ai/" icon="/assets/favicons/surge.png">Surge</ClientLink>, <ClientLink href="https://abnormal.ai/" icon="/assets/favicons/abnormal.png">Abnormal</ClientLink>, and <ClientLink href="https://augmentcode.com" icon="/assets/favicons/augment.png">Augment Code</ClientLink>.
                         </p>
                     </div>
                     <div class="rise" style="--i:5">
@@ -137,39 +144,35 @@ const year = new Date().getFullYear();
                     <div class="rise flex flex-col gap-3" style="--i:0">
                         <h2 class="text-title text-ink">Studio work</h2>
                         <p class="text-muted">
-                            I co-founded Raze to work closer to the full arc of
-                            building: positioning, brand, website, product, growth,
-                            and the engineering needed to make it all real.
+                            Raze is how I own the whole thing, from the
+                            positioning to the code that ships it.
                         </p>
                     </div>
 
-                    <div class="flex flex-col gap-10">
+                    <!-- Raze takes the width; the rest sit two to a row. -->
+                    <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2">
                         {workProjects.map((project, index) => (
-                            <ProjectCard i={1 + index} {...project} />
+                            <div class:list={[index === 0 && "sm:col-span-2"]}>
+                                <ProjectCard i={1 + index} size={index === 0 ? "large" : "small"} {...project} />
+                            </div>
                         ))}
                     </div>
                 </section>
                 <section class="flex flex-col gap-6">
-                    <div class="rise flex flex-col gap-3" style="--i:3">
+                    <div class="rise flex flex-col gap-3" style="--i:4">
                         <h2 class="text-title text-ink">Open source work</h2>
-                        <div class="flex flex-col gap-3 text-muted">
-                            <p>
-                                Most of what I know came from the open source
-                                community. I’m forever grateful to the community,
-                                and this is my way of giving back.
-                            </p>
-                            <p>
-                                Every project listed here is fully branded,
-                                designed, developed, and maintained solely by me.
-                            </p>
-                        </div>
+                        <p class="text-muted">
+                            Most of what I know came from open source, so this
+                            is me giving back. I&nbsp;brand, design, build, and
+                            maintain every one of these myself.
+                        </p>
                     </div>
 
                     <!-- The first one (Quo) takes the width; the rest sit two to a row. -->
                     <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2">
                         {projects.map((project, index) => (
                             <div class:list={[index === 0 && "sm:col-span-2"]}>
-                                <ProjectCard i={4 + index} size={index === 0 ? "large" : "small"} {...project} />
+                                <ProjectCard i={5 + index} size={index === 0 ? "large" : "small"} {...project} />
                             </div>
                         ))}
                     </div>

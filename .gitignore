@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Trial fonts: licensed for evaluation only, never deploy
+public/fonts-trial/
