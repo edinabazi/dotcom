@@ -1,0 +1,77 @@
+---
+// A project as one quiet row: icon, name and line. Its screenshot stays out of the way until the
+// pointer is over the row, then floats beside the cursor (ProjectPreview).
+interface Props {
+    title: string;
+    description: string;
+    href: string;
+    iconSrc: string;
+    /** A version of the icon for the dark theme, when the usual one would vanish into it. */
+    iconSrcDark?: string;
+    /** A hairline round the icon, for one whose edge would vanish into the page (a white tile). */
+    iconStroke?: boolean;
+    coverSrc: string;
+    coverAlt: string;
+    projectType: "studio" | "open_source";
+    i?: number;
+}
+
+const {
+    title,
+    description,
+    href,
+    iconSrc,
+    iconSrcDark,
+    iconStroke = false,
+    coverSrc,
+    projectType,
+    i = 0,
+} = Astro.props;
+const icon = [
+    "mt-px size-[38px] shrink-0 rounded-[8.5px]",
+    iconStroke && "outline-1 -outline-offset-1 outline-ink/10",
+]
+    .filter(Boolean)
+    .join(" ");
+---
+
+<a
+    href={href}
+    target="_blank"
+    aria-label={`Visit ${title}`}
+    data-track-project
+    data-project-name={title}
+    data-project-type={projectType}
+    data-cover={coverSrc}
+    style={`--i: ${i}`}
+    class="project-row rise -mx-3 flex items-start gap-3 rounded-xl px-3 py-3"
+>
+    <img src={iconSrc} alt="" class:list={[icon, iconSrcDark && "dark:hidden"]} />
+    {iconSrcDark && <img src={iconSrcDark} alt="" class:list={["hidden dark:block", icon]} />}
+    <div class="min-w-0 flex-1">
+        <h3 class="text-callout text-ink">{title}</h3>
+        <p class="text-footnote text-muted">{description}</p>
+    </div>
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class="project-arrow mt-1 size-4 shrink-0 text-muted">
+        <path
+            d="M4.75 11.25 11.25 4.75M6 4.75h5.25V10"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+    </svg>
+</a>
+
+<script>
+    import { trackEvent } from "../lib/analytics";
+
+    document.querySelectorAll<HTMLAnchorElement>("[data-track-project]").forEach((link) => {
+        link.addEventListener("click", () => {
+            trackEvent("project_clicked", {
+                project_name: link.dataset.projectName,
+                project_type: link.dataset.projectType,
+                url: link.href,
+            });
+        });
+    });
+</script>

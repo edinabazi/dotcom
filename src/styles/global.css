@@ -189,37 +189,6 @@
     transform: scale(0.97);
 }
 
-/* The intro beside the work (index.astro). On a wide screen the page never rubber-bands, since the
-   intro would bounce with it. Where the intro fits the window ("split"), the page itself doesn't scroll:
-   main does, under the intro, so its own rubber-band moves only the work. The intro lets the pointer
-   through to it except on its links and buttons. */
-@media (min-width: 1024px) {
-    html {
-        overscroll-behavior: none;
-    }
-    html.split,
-    html.split body {
-        height: 100%;
-        overflow: hidden;
-    }
-    html.split [data-scroller] {
-        position: fixed;
-        inset: 0;
-        overflow-y: auto;
-        overscroll-behavior-y: auto;
-    }
-    html.split [data-intro] {
-        position: fixed;
-        top: 0;
-        width: 440px;
-        height: 100dvh;
-        pointer-events: none;
-    }
-    html.split [data-intro] :is(a, button) {
-        pointer-events: auto;
-    }
-}
-
 /* A plain text link: a thin underline that firms up under the pointer. */
 .text-link {
     text-decoration: underline 1px color-mix(in srgb, var(--ink) 30%, transparent);
@@ -279,14 +248,10 @@ p:has(> .client:focus-visible) > .client:not(:focus-visible) {
     filter: none;
 }
 
-/* Projects: the screenshot lifts a pixel and gathers a shadow under the pointer, and the arrow
-   nudges toward where the link goes. Slower to let go than to take. */
-.project-shot {
-    transition:
-        translate 550ms var(--ease-smooth),
-        box-shadow 550ms var(--ease-smooth),
-        border-color 550ms var(--ease-smooth),
-        scale 550ms var(--ease-smooth);
+/* Project rows: a faint wash under the pointer, and the arrow nudges toward where the link goes.
+   Slower to let go than to take. */
+.project-row {
+    transition: background-color 550ms var(--ease-smooth);
 }
 .project-arrow {
     transition:
@@ -294,26 +259,16 @@ p:has(> .client:focus-visible) > .client:not(:focus-visible) {
         color 550ms var(--ease-smooth);
 }
 @media (hover: hover) {
-    .project:hover .project-shot {
-        translate: 0 -2px;
-        border-color: var(--faint);
-        box-shadow:
-            0 1px 2px rgb(0 0 0 / 0.06),
-            0 16px 32px -18px rgb(0 0 0 / 0.3);
-        transition-duration: 320ms;
-        transition-timing-function: var(--ease-settle);
+    .project-row:hover {
+        background-color: var(--hover);
+        transition-duration: 200ms;
     }
-    .project:hover .project-arrow {
+    .project-row:hover .project-arrow {
         translate: 1.5px -1.5px;
         color: var(--ink);
         transition-duration: 320ms;
         transition-timing-function: var(--ease-settle);
     }
-}
-.project:active .project-shot {
-    scale: 0.99;
-    transition-duration: 140ms;
-    transition-timing-function: var(--ease-quick);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -325,14 +280,11 @@ p:has(> .client:focus-visible) > .client:not(:focus-visible) {
         transition: none;
         transform: none;
     }
-    .project-shot,
+    .project-row,
     .project-arrow,
-    .project:hover .project-shot,
-    .project:hover .project-arrow,
-    .project:active .project-shot {
+    .project-row:hover .project-arrow {
         transition: none;
         translate: none;
-        scale: none;
     }
     .client,
     .client__logo {

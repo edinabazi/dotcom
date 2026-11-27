@@ -1,0 +1,189 @@
+---
+// The screenshot that floats beside the cursor while it is over a project row ([data-cover]).
+// One card for the whole page: it springs after the pointer, leans into its sideways speed like
+// something carried, and springs open and shut. Only where there's a real pointer to follow.
+---
+
+<!-- One image per project (added by the script), all decoded ahead of time; hovering just shows one. -->
+<div class="project-preview" aria-hidden="true"></div>
+
+<style>
+    .project-preview {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 50;
+        width: 320px;
+        aspect-ratio: 16 / 9;
+        pointer-events: none;
+        visibility: hidden;
+        border-radius: 10px;
+        background: var(--frame);
+        box-shadow:
+            0 0 0 1px var(--hairline),
+            0 1px 2px rgb(0 0 0 / 0.08),
+            0 24px 48px -16px rgb(0 0 0 / 0.35);
+    }
+    .project-preview :global(img) {
+        position: absolute;
+        inset: 0;
+        display: block;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 10px;
+    }
+    .project-preview :global(img.is-shown) {
+        opacity: 1;
+    }
+</style>
+
+<script>
+    const card = document.querySelector<HTMLElement>(".project-preview");
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-cover]")];
+    const canFollow = matchMedia("(hover: hover) and (pointer: fine)");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (card && rows.length) {
+        // An image per screenshot, fetched and decoded once the page is idle, so showing one mid-spring
+        // never stops to decode it (that was the hitch halfway through opening).
+        const images = new Map<string, HTMLImageElement>();
+        for (const row of rows) {
+            const src = row.dataset.cover!;
+            if (images.has(src)) continue;
+            const img = document.createElement("img");
+            img.alt = "";
+            img.decoding = "async";
+            card.append(img);
+            images.set(src, img);
+        }
+        const warm = () =>
+            images.forEach((img, src) => {
+                img.src = src;
+                img.decode().catch(() => {});
+            });
+        "requestIdleCallback" in window ? requestIdleCallback(warm, { timeout: 2000 }) : setTimeout(warm, 1000);
+        const show = (src: string) => {
+            images.forEach((img, key) => img.classList.toggle("is-shown", key === src));
+            const img = images.get(src);
+            if (img && !img.getAttribute("src")) img.src = src; // hovered before the idle fetch
+        };
+
+        const GAP = 28; // between the cursor and the card
+        const width = () => card.offsetWidth;
+        const height = () => card.offsetHeight;
+
+        // A damped spring per value: stiffness pulls toward the target, damping bleeds the speed.
+        type Spring = { value: number; speed: number; target: number; stiffness: number; damping: number };
+        const spring = (stiffness: number, damping: number, value = 0): Spring => ({
+            value,
+            speed: 0,
+            target: value,
+            stiffness,
+            damping,
+        });
+        const x = spring(260, 26); // follow: quick, no wobble
+        const y = spring(260, 26);
+        const tilt = spring(160, 18); // the lean: a touch of sway as it rights itself
+        const size = spring(300, 25); // open and shut: the slightest overshoot
+
+        let pointerX = 0;
+        let pointerY = 0;
+        let active: HTMLElement | null = null;
+        let frame = 0;
+        let last = 0;
+
+        // Beside the cursor, on whichever side has room, and kept inside the window.
+        const aim = () => {
+            const w = width();
+            const h = height();
+            const left = pointerX - GAP - w;
+            x.target = left >= 12 ? left : Math.min(pointerX + GAP, innerWidth - w - 12);
+            y.target = Math.max(12, Math.min(pointerY - h / 2, innerHeight - h - 12));
+        };
+
+        const step = (s: Spring, dt: number) => {
+            const force = s.stiffness * (s.target - s.value) - s.damping * s.speed;
+            s.speed += force * dt;
+            s.value += s.speed * dt;
+        };
+
+        const tick = (now: number) => {
+            const dt = Math.min((now - last) / 1000, 1 / 30);
+            last = now;
+            step(x, dt);
+            step(y, dt);
+            // Lean with the sideways speed, six degrees at most.
+            tilt.target = calm.matches ? 0 : Math.max(-6, Math.min(6, x.speed / 130));
+            step(tilt, dt);
+            step(size, dt);
+
+            const scale = Math.max(0, size.value);
+            card.style.transform = `translate3d(${x.value}px, ${y.value}px, 0) rotate(${tilt.value}deg) scale(${scale})`;
+            card.style.opacity = String(Math.min(1, scale * 1.4));
+
+            const settled = [x, y, tilt, size].every(
+                (s) => Math.abs(s.target - s.value) < 0.05 && Math.abs(s.speed) < 0.05,
+            );
+            if (!active && size.value < 0.01) {
+                card.style.visibility = "hidden";
+                frame = 0;
+                return;
+            }
+            frame = settled ? 0 : requestAnimationFrame(tick);
+        };
+
+        const run = () => {
+            if (frame) return;
+            last = performance.now();
+            frame = requestAnimationFrame(tick);
+        };
+
+        const open = (row: HTMLElement, event: PointerEvent) => {
+            if (!canFollow.matches) return;
+            pointerX = event.clientX;
+            pointerY = event.clientY;
+            show(row.dataset.cover!);
+            if (!active && size.value < 0.01) {
+                // Coming from nothing: start right where it will sit, small, so it grows in place.
+                aim();
+                x.value = x.target;
+                y.value = y.target;
+                x.speed = y.speed = tilt.value = tilt.speed = 0;
+                size.value = calm.matches ? 1 : 0.7;
+            }
+            active = row;
+            size.target = 1;
+            card.style.visibility = "visible";
+            aim();
+            run();
+        };
+
+        const close = () => {
+            active = null;
+            size.target = 0;
+            if (calm.matches) size.value = 0;
+            run();
+        };
+
+        for (const row of rows) {
+            row.addEventListener("pointerenter", (event) => open(row, event));
+            row.addEventListener("pointerleave", close);
+        }
+        addEventListener(
+            "pointermove",
+            (event) => {
+                if (!active) return;
+                pointerX = event.clientX;
+                pointerY = event.clientY;
+                aim();
+                run();
+            },
+            { passive: true },
+        );
+        // Scrolling slides the rows away under a still pointer; the hover ends with them.
+        addEventListener("scroll", () => active && close(), { passive: true });
+    }
+</script>
