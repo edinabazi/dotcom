@@ -9,8 +9,6 @@ import mdx from '@astrojs/mdx';
 
 import robotsTxt from 'astro-robots-txt';
 
-import react from '@astrojs/react';
-
 // https://astro.build/config
 export default defineConfig({
   site: 'https://edinabazi.com',
@@ -20,5 +18,5 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [sitemap(), mdx(), robotsTxt(), react()]
+  integrations: [sitemap(), mdx(), robotsTxt()]
 });

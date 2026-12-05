@@ -1,5 +1,5 @@
 ---
-// The screenshot that floats beside the cursor while it is over a project row ([data-cover]).
+// The screenshot that floats above the cursor while it is over a project row ([data-cover]).
 // One card for the whole page: it springs after the pointer, leans into its sideways speed like
 // something carried, and springs open and shut. Only where there's a real pointer to follow.
 ---
@@ -71,7 +71,7 @@
             if (img && !img.getAttribute("src")) img.src = src; // hovered before the idle fetch
         };
 
-        const GAP = 28; // between the cursor and the card
+        const GAP = 20; // between the cursor and the card
         const width = () => card.offsetWidth;
         const height = () => card.offsetHeight;
 
@@ -95,13 +95,16 @@
         let frame = 0;
         let last = 0;
 
-        // Beside the cursor, on whichever side has room, and kept inside the window.
+        // Centred above the cursor, below it when there's no room on top, and kept inside the window.
+        // It grows from, and leans on, the edge nearest the cursor.
         const aim = () => {
             const w = width();
             const h = height();
-            const left = pointerX - GAP - w;
-            x.target = left >= 12 ? left : Math.min(pointerX + GAP, innerWidth - w - 12);
-            y.target = Math.max(12, Math.min(pointerY - h / 2, innerHeight - h - 12));
+            const above = pointerY - GAP - h;
+            const fitsAbove = above >= 12;
+            x.target = Math.max(12, Math.min(pointerX - w / 2, innerWidth - w - 12));
+            y.target = fitsAbove ? above : Math.min(pointerY + GAP, innerHeight - h - 12);
+            card.style.transformOrigin = fitsAbove ? "50% 100%" : "50% 0%";
         };
 
         const step = (s: Spring, dt: number) => {

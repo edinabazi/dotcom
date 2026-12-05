@@ -2,8 +2,8 @@
 
 /* Quo's tokens (DESIGN.md in the Quo repo, by way of quobrowser.com): monochrome
    greys as light and dark pairs, the system face at small sizes, quiet depth,
-   and the app's own motion curves. Light is the default; dark is chosen with
-   the switch beside the social links (ThemeSwitch.astro). */
+   and the app's own motion curves. The page follows the system's light or dark
+   until the switch beside the social links picks the other (ThemeSwitch.astro). */
 
 :root {
     --ground: #ffffff;
@@ -42,7 +42,7 @@
     z-index: 1;
 }
 
-/* dark: utilities follow the switch in the header, not the system setting. */
+/* dark: utilities follow data-theme (the system setting, or the switch), not the media query. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
@@ -55,12 +55,6 @@
     --color-hairline: var(--hairline);
     --color-wash: var(--wash);
     --color-hover: var(--hover);
-
-    /* Older names, still used by the shader lab. */
-    --color-black: var(--ground);
-    --color-white: var(--ink);
-    --color-border: var(--hairline);
-    --color-surface: var(--hover);
 }
 
 /* Inter (OFL, variable) for devices without Apple's system font. Apple devices get system-ui

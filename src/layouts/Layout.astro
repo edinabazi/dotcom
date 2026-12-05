@@ -1,44 +1,87 @@
 ---
 import "../styles/global.css";
+import { getImage } from "astro:assets";
+import avatar from "../assets/avatar.webp";
 
 interface Props {
 	title?: string;
 	description?: string;
 	shortDescription?: string;
+	/** Defaults to the page's own path, so every page is its own canonical. */
 	canonicalPath?: string;
 	image?: string;
+	imageAlt?: string;
 }
 
 const {
-	title = "Edin Abazi - Design Engineer, Founder & Product Builder",
-	description = "Edin Abazi is a design engineer and founder building brands, websites, apps, and software with a strong point of view on taste, craft, and shipping.",
-	shortDescription = "Design engineer, founder, and product builder working across design, code, branding, software, and open source.",
-	canonicalPath = "/",
-	image = "/og.jpg",
+	title = "Edin Abazi - Founder, design & GTM engineer",
+	description = "I help companies figure out how they go to market, then design and build it: the positioning, the brand, the website, and the GTM engineering behind it all.",
+	shortDescription = "Founder, design & GTM engineer. Co-founder of Raze, and maker of Quo, Playhead, and Kompakt.",
+	canonicalPath = Astro.url.pathname,
+	image = "/og.png",
+	imageAlt = "Edin Abazi, founder, design & GTM engineer",
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL("https://edinabazi.com");
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
 const imageUrl = new URL(image, siteUrl).toString();
-const personSchema = {
-	"@context": "https://schema.org",
+const homeUrl = new URL("/", siteUrl).toString();
+const isHome = new URL(canonicalUrl).pathname === "/";
+const photoUrl = new URL((await getImage({ src: avatar, width: 400, format: "jpeg" })).src, siteUrl).toString();
+
+// One person and one site, the same on every page; the homepage is also their profile page.
+const person = {
 	"@type": "Person",
+	"@id": `${homeUrl}#person`,
 	name: "Edin Abazi",
-	url: canonicalUrl,
-	jobTitle: "Design Engineer",
+	url: homeUrl,
+	image: photoUrl,
+	email: "mailto:hello@edinabazi.com",
+	jobTitle: "Founder, design & GTM engineer",
 	description: shortDescription,
+	worksFor: {
+		"@type": "Organization",
+		name: "Raze",
+		url: "https://razegrowth.com/",
+		description: "A brand and web studio.",
+	},
 	sameAs: [
-		"https://linkedin.com/in/edinabazi",
+		"https://www.linkedin.com/in/edinabazi",
 		"https://github.com/edinabazi",
+		"https://www.last.fm/user/edinabazi",
 	],
 	knowsAbout: [
-		"Design Engineering",
-		"Product Design",
-		"Web Development",
-		"Branding",
-		"Open Source Software",
-		"User Interface Design",
-		"Frontend Development",
+		"Go-to-market strategy",
+		"Positioning",
+		"Brand design",
+		"Web design",
+		"Design engineering",
+		"GTM engineering",
+		"Open source software",
+	],
+};
+const schema = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "WebSite",
+			"@id": `${homeUrl}#website`,
+			url: homeUrl,
+			name: "Edin Abazi",
+			inLanguage: "en",
+			publisher: { "@id": person["@id"] },
+		},
+		person,
+		{
+			"@type": isHome ? "ProfilePage" : "WebPage",
+			"@id": `${canonicalUrl}#webpage`,
+			url: canonicalUrl,
+			name: title,
+			description,
+			inLanguage: "en",
+			isPartOf: { "@id": `${homeUrl}#website` },
+			...(isHome ? { mainEntity: { "@id": person["@id"] } } : { author: { "@id": person["@id"] } }),
+		},
 	],
 };
 ---
@@ -48,30 +91,32 @@ const personSchema = {
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/png" href="/favicon.png" />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
+		<meta name="author" content="Edin Abazi" />
 		<link rel="canonical" href={canonicalUrl} />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Edin Abazi" />
+		<meta property="og:locale" content="en_US" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalUrl} />
 		<meta property="og:image" content={imageUrl} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta
-			property="og:image:alt"
-			content="Edin Abazi - Design Engineer, Founder & Product Builder"
-		/>
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:alt" content={imageAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={imageUrl} />
+		<meta name="twitter:image:alt" content={imageAlt} />
 		<script
 			type="application/ld+json"
-			set:html={JSON.stringify(personSchema)}
+			set:html={JSON.stringify(schema)}
 		/>
 		<script
 			defer
@@ -89,15 +134,18 @@ const personSchema = {
 		</script>
 		<title>{title}</title>
 		<meta name="theme-color" content="#ffffff" />
-		<meta name="color-scheme" content="light" />
-		<!-- Light unless dark was chosen with the switch, set before the first paint so dark never flashes light. -->
+		<meta name="color-scheme" content="light dark" />
+		<!-- The system's light or dark, unless the switch saved the other one; set before the first paint so neither flashes. -->
 		<script is:inline>
+			let theme = null;
 			try {
-				if (localStorage.getItem("theme") === "dark") {
-					document.documentElement.dataset.theme = "dark";
-					document.querySelector('meta[name="theme-color"]').content = "#1c1c1c";
-				}
+				theme = localStorage.getItem("theme");
 			} catch {}
+			if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+			if (theme === "dark") {
+				document.documentElement.dataset.theme = "dark";
+				document.querySelector('meta[name="theme-color"]').content = "#1c1c1c";
+			}
 			// Apple devices read in their own system font (SF); everyone else gets Inter.
 			// Chrome folds BlinkMacSystemFont into system-ui on every platform, so this can't be done in CSS alone.
 			if (/mac|iphone|ipad|ipod|ios/i.test(navigator.userAgentData?.platform || navigator.platform)) {
